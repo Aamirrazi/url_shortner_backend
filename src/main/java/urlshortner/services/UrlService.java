@@ -1,10 +1,11 @@
-package urlshortner;
+package urlshortner.services;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import urlshortner.models.Url;
+import urlshortner.repositories.UrlRepository;
 
 import java.security.SecureRandom;
 
@@ -17,10 +18,8 @@ public class UrlService {
     private static final String BASE62_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
     private static final int HASH_LENGTH = 6;
     private final SecureRandom random = new SecureRandom();
-
-    public String shortenUrl(String originalUrl) {
+    public String shortenUrl(String originalUrl, Long ownerId) {
         String hash;
-        // Generate a hash and ensure it doesn't already exist (collision handling)
         do {
             hash = generateHash();
         } while (urlRepository.findByShortHash(hash).isPresent());
@@ -28,6 +27,7 @@ public class UrlService {
         Url url = new Url();
         url.setOriginalUrl(originalUrl);
         url.setShortHash(hash);
+        url.setOwnerId(ownerId);
         urlRepository.save(url);
 
         return hash;
@@ -38,7 +38,9 @@ public class UrlService {
                 .map(Url::getOriginalUrl)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "URL not found"));
     }
-
+    public java.util.List<Url> getUrlsForOwner(Long ownerId) {
+        return urlRepository.findByOwnerIdOrderByCreatedAtDesc(ownerId);
+    }
     private String generateHash() {
         StringBuilder sb = new StringBuilder(HASH_LENGTH);
         for (int i = 0; i < HASH_LENGTH; i++) {

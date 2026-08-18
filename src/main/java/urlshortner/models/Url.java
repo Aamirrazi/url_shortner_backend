@@ -59,4 +59,7 @@ public class Url {
     @CreationTimestamp
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
+
+    @Column(name = "owner_id")
+    private Long ownerId; // nullable
 }

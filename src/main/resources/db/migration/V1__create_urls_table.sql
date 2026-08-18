@@ -1,0 +1,6 @@
+CREATE TABLE urls (
+    id BIGSERIAL PRIMARY KEY,
+    original_url VARCHAR(2048) NOT NULL,
+    short_hash VARCHAR(20) UNIQUE NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT now()
+);
